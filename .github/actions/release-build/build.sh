@@ -22,6 +22,14 @@ if [ "$cargo_version" != "$version" ]; then
   exit 1
 fi
 
+# herdr and scripts/install.sh read the version in herdr-plugin.toml: install.sh downloads the
+# binaries of this version. It must also be the version of the release.
+plugin_version=$(sed -n 's/^version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' herdr-plugin.toml | head -n 1)
+if [ "$plugin_version" != "$version" ]; then
+  echo "::error::herdr-plugin.toml gives the version $plugin_version, and VERSION gives $version."
+  exit 1
+fi
+
 case "$build" in
   linux-x86_64) target=x86_64-unknown-linux-musl ;;
   linux-aarch64) target=aarch64-unknown-linux-musl ;;
