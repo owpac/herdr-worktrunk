@@ -5,7 +5,9 @@
 #   the files as a candidate. A commit that changes only the files of ignore-paths keeps the
 #   candidate, with no new build.
 # - After the merge, the workflow tags the release commit, and publishes the same files in the
-#   GitHub release of the tag, with no new build.
+#   GitHub release of the tag, with no new build. The token of the GitHub App pushes the tag:
+#   GitHub refuses a tag of GITHUB_TOKEN if a commit on main after the release commit changes a
+#   workflow file. The App needs the permission Workflows (read and write).
 # - Another pull request that changes a file of paths builds the 4 binaries, with no upload.
 #
 # herdr reads the version in herdr-plugin.toml, and scripts/install.sh downloads the release of this
@@ -62,4 +64,7 @@ jobs:
         scripts/install.sh
         .github/dependabot.yml
         .github/workflows/ci.yml
+      release-app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
       runner-x64: ${{ vars.RUNNER_X64 || 'ubuntu-24.04' }}
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
