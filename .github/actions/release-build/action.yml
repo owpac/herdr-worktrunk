@@ -1,0 +1,34 @@
+# The build of one release binary of herdr-worktrunk, for release-files.yml of owpac/actions. The
+# input build of release.yml gives the name of the build: <os>-<arch>. build.sh of this folder
+# writes herdr-worktrunk-<os>-<arch> in output-directory. scripts/install.sh downloads the binary
+# with this name: do not change it.
+#
+# mise installs the Rust toolchain of mise.toml. A release does not use the cache of the CI: each
+# build installs a new toolchain.
+name: release-build
+description: Build one release binary of herdr-worktrunk.
+inputs:
+  build:
+    description: "The name of the build: linux-x86_64, linux-aarch64, macos-x86_64 or macos-aarch64."
+    required: true
+  version:
+    description: The version of the release, from VERSION.
+    required: true
+  output-directory:
+    description: The folder of the release files.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@8418fedb1110381a0d3ba51a7a415d7c1b884550 # v5.2.2
+      with:
+        version: 2026.10.17
+        install_args: rust
+        cache: false
+    - name: Build the binary
+      shell: bash
+      env:
+        BUILD: ${{ inputs.build }}
+        VERSION: ${{ inputs.version }}
+        OUTPUT: ${{ inputs.output-directory }}
+      run: bash "$GITHUB_ACTION_PATH/build.sh"

@@ -418,7 +418,7 @@ bin/herdr-worktrunk observe                          # give the binary of the li
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
-shellcheck scripts/*.sh docs/make-images
+shellcheck scripts/*.sh docs/make-images .github/actions/release-build/*.sh
 ```
 
 The images of this README come from `docs/make-images`: it makes a demo repository, then records the popups with [VHS](https://github.com/charmbracelet/vhs).
@@ -427,10 +427,17 @@ The images of this README come from `docs/make-images`: it makes a demo reposito
 
 A release comes from the pull request "chore: release YYYY.M.N". The version is `YYYY.M.N`: the month in UTC, and the number of the release in this month (for example `2026.11.1`). The month has no leading zero, because Cargo and herdr read the version as SemVer.
 
-1. After each push on `main`, and each day, the workflow `release-pr` runs `scripts/release-pr.sh`. If `main` has commits after the last release, the script writes the next version in `herdr-plugin.toml`, `Cargo.toml` and `Cargo.lock`. [git-cliff](https://git-cliff.org) writes the section of this version in `CHANGELOG.md`, from the conventional commits (`cliff.toml`).
-2. The script pushes the branch `release`, and opens or updates its pull request.
-3. Merge this pull request to release, or let the workflow `release-merge` merge it each day at 19:00 UTC. `release-merge` merges only if all the checks pass. To stop the releases, convert the pull request to a draft. `main` gets the version: the marketplace of herdr.dev shows it.
-4. The workflow `release` sees a version without a tag. It builds the binaries for Linux and macOS (`x86_64` and `aarch64`), and pushes the tag on this commit of `main`. Then it publishes the binaries with `SHA256SUMS` in the GitHub release of the tag, with the section of `CHANGELOG.md` as notes.
+The reusable workflows of [owpac/actions](https://github.com/owpac/actions) do the release. The workflows `release-pr`, `release-merge` and `release` of this repository call them at a pinned commit.
+
+1. After each push on `main`, and each day, the workflow `release-pr` looks for commits after the last release. If it finds commits, it writes the next version in `VERSION`, `herdr-plugin.toml`, `Cargo.toml` and `Cargo.lock`. [git-cliff](https://git-cliff.org) writes all of `CHANGELOG.md` again, from the release tags and the conventional commits.
+2. The workflow pushes the branch `release`, and opens or updates its pull request.
+3. In this pull request, the workflow `release` builds the binaries for Linux and macOS (`x86_64` and `aarch64`) with the action `.github/actions/release-build`. It writes `SHA256SUMS`, and keeps these files as a candidate. A commit that changes only the documentation keeps the candidate, with no new build.
+4. Merge this pull request to release, or let the workflow `release-merge` merge it each day at 19:00 UTC. `release-merge` merges only if all the checks pass and if the pull request is on the head of `main`. To stop the releases, convert the pull request to a draft. `main` gets the version: the marketplace of herdr.dev shows it.
+
+   Merge the pull request yourself only when it is on the head of `main`. If `main` has a newer commit, wait for `release-pr`: it updates the pull request. If not, the release commit gets a different key, and the release finds no candidate.
+5. The workflow `release` pushes the tag on the release commit. Then it publishes the files of the candidate in the GitHub release of the tag, with no new build.
+
+If a release does not complete, read [Recover a failed release](https://github.com/owpac/actions#recover-a-failed-release) of owpac/actions.
 
 Install a tag, not a commit of `main`: `herdr plugin install owpac/herdr-worktrunk --ref 2026.11.1`. A commit of `main` after the last release has no release binary, so `scripts/install.sh` builds with cargo.
 
