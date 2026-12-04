@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   release-merge:
-    uses: owpac/actions/.github/workflows/release-merge.yml@6b3eab2e9b63237e4f87e8931403a709115f0b90 # 2026.12.2
+    uses: owpac/actions/.github/workflows/release-merge.yml@b649961ccbab44018ea9999b8601ce1c58810605 # 2026.12.4
     with:
       release-app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
       runner-x64: ${{ vars.RUNNER_X64 || 'ubuntu-24.04' }}
