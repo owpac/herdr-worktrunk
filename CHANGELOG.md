@@ -2,6 +2,14 @@
 
 The changes of each release of herdr-worktrunk. The workflow release-pr writes this file.
 
+## [v2026.12.2](https://github.com/owpac/herdr-worktrunk/releases/tag/2026.12.2)
+
+### Build and CI
+
+- **deps:** bump the actions group across 2 directories with 1 update ([#47](https://github.com/owpac/herdr-worktrunk/pull/47))
+- **deps:** bump the owpac group across 1 directory with 3 updates ([#46](https://github.com/owpac/herdr-worktrunk/pull/46))
+- **release:** push the release tag with the token of the GitHub App ([#49](https://github.com/owpac/herdr-worktrunk/pull/49))
+
 ## [v2026.12.1](https://github.com/owpac/herdr-worktrunk/releases/tag/2026.12.1)
 
 ### Build and CI
